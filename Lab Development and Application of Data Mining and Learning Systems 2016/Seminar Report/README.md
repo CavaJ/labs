@@ -1,0 +1,1 @@
+We survey three different distributed machine learning methods in terms of algorithmic and theoretical perspective. Two of these methods are based on global gradient calculation using L-BFGS and the other one is based on partial gradient averaging. We compare these methods and provide a discussion about their scalability and effectiveness in various situations.
