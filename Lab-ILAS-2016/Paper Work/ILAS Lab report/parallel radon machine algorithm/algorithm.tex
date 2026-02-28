@@ -1,0 +1,30 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+
+
+
+\begin{document}
+\begin{algorithm}
+\caption{Parallel Radon Machine}\label{euclid}
+
+\textbf{Input:} algorithm $\mathbb L$, dataset $\displaystyle D \subseteq  \mathbb{X} \times \mathbb{Y}$, Radon number $\displaystyle r \in \mathbb{N}$,
+\par \ \ \ \ \ \  \ \ \ \ and number of iterations $\displaystyle h \in \mathbb{N}$ \par
+\textbf{Output:} hypothesis $\displaystyle {f \in \mathbb{F}}$ 
+
+\begin{algorithmic}[1]
+\State \textbf{divide} $\displaystyle D$ into $\displaystyle r^h$ subsets $\displaystyle D_i$ of almost equal size
+\State \textbf{run} $\mathbb L$ in parallel to obtain $\displaystyle f = \mathbb{L}(D_i)$ 
+\State $\textit{S} \gets \displaystyle \{ f_1, f_2. \dots f_{ r^h}\}$
+\For {$\textit{i} = {1, \dots, h}$}
+\State \textbf{partition} \emph{S} into substes $\displaystyle S_1, S_2, \dots, S_{{\left | S \right |}/{r}}$ of size \emph{r}
+\State \textbf{calculate} $\displaystyle \tau(S_1), \tau(S_2), \dots, \tau(S_{{\left | S \right |}/{r}})  $  in parallel
+\State $\textit{S} \gets \displaystyle \{ \tau(S_1), \tau(S_2), \dots, \tau(S_{{\left | S \right |}/{r}}) \}$
+\EndFor
+\State \textbf{end for}
+\State \textbf{return} one and only $\displaystyle {f \in S}$ 
+\end{algorithmic}
+\end{algorithm}
+\end{document} 

@@ -1,0 +1,518 @@
+\documentclass{scrartcl} 
+
+%common packages
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{algorithm}
+%\usepackage[noend]{algorithmic}
+\usepackage{natbib}
+
+%my packages
+\usepackage{textcomp}
+\usepackage{bm}
+\usepackage{graphicx}
+%\usepackage[section]{placeins}
+\usepackage{float}
+\usepackage[noend]{algpseudocode}
+%\usepackage{bchart}
+\usepackage{pgfplots}
+\usepackage{xcolor}
+\hypersetup{
+    colorlinks,
+    linkcolor    = blue, %Colour of internal links
+    citecolor={blue!50!black},
+    urlcolor={blue!80!black}
+}
+%\usepackage{verbatim}
+%\usepackage{etoolbox}
+%\patchcmd{\thebibliography}{\section*{\refname}}{}{}{}
+
+%some common comman definitions
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\expected}{\mathbb{E}}
+\newcommand{\bigO}{\mathcal{O}}
+\newcommand{\smallo}{\textit{\textbf{o}}}
+
+\title{Evaluation of a Novel Parallelization Method in The Spark Framework}
+\subtitle{Lab Report: Lab Development and Application of Data Mining and Learning Systems 2016}
+\date{}
+
+\author{
+Rufat Babayev
+}
+
+\begin{document}
+
+\maketitle              % typeset the title of the contribution
+
+\begin{abstract}
+\textbf{Abstract.} In this paper, we evaluate predictive performance and runtime of a proposed parallelization method that can be applied to various machine learning algorithms. In comparable runtime, the hypothesis found by the parallelization method has the same or better quality as compared to state-of-the-art parallelization algorithms in the Spark framework. The method can be applied to massive datasets to obtain weak hypotheses from its samples and then can be aggregated to stronger one using convex optimization. Our empirical evaluation results prove the strength and optimality of this method on various classification datasets.
+\end{abstract}
+
+\section{Introduction}
+We study the performance of the parallelization method for different machine learning techniques. Our goal is to analyze the proposed parallelization strategy in terms of predictive performance and runtime. For this purpose, a base serial learning algorithm is utilized inside the parallelization method. In general, parallel algorithm cannot use the same heuristics as a serial learning algorithm. In this case, the aim is to keep the quality of the output the same or to obtain better quality output as compared to a base learner. The base learning algorithm is considered as a black box through parallelization. We apply the method to small samples of given data to retrieve weak hypotheses, then through iterative process we obtain strong hypothesis from weak ones. Our evaluation results compare the parallelization method of base learning algorithm to its parallelized variants in Spark framework \citep{sparks2013mli, zaharia2012fast}. \par
+
+Algorithms in machine learning aim at finding hypothesis by using joint probability distribution between data instances and their labels. The quality of hypothesis is then defined by the value of loss function between original and predicted labels. Optimal hypothesis is in general unreachable because joint probability distribution is unknown by default. Therefore, machine learning algorithms tries to optimize this hypothesis on randomly drawn samples of data instances and their labels. This optimization can be achieved using optimization methods such as Stochastic Gradient Descent and quasi-Newton methods. Both of these methods are used in the evaluation. \par
+
+For parallelization of such machine learning algorithms the base learning algorithm and merely its implementation are regarded as a black box learner. In this respect, we find weak hypotheses on small samples of data and aggregate those hypotheses to obtain stronger one. In the parallelization strategy we continue the aggregation process until single a strong hypothesis is obtained. We give the pseudo-code of the parallelization strategy in Section 4 by using the Radon point as an aggregation operator and show what is changed as compared to original \citep{kamp}. \par
+
+For one natural comparison, we compare the output of the parallelization strategy on a base learning algorithm to the parallelized variant in the Spark machine learning library. To do this, we compare the runtimes and accuracies using cross validation of both parallelized algorithms. We use parameter optimization to obtain optimal parameters on a separate part of the chosen dataset. \par
+
+It is natural to compare our parallelization strategy on base learner to its parallelized variant in Spark on the same input. In this regard, we report the empirical study in Section 5 with various base learners, their parallelized variants in Spark and benchmark datasets.  Our results show that a speed-up can be achieved as compared to Spark\textquotesingle s parallelized algorithms. Compared to parallel machine learning algorithms in Spark, our general parallelization strategy achieves the same or better hypothesis in comparable runtime. \par
+
+Most of parallel machine learning algorithms are based on stochastic gradient descent by optimizing expected loss. From moderate to big dataset sizes, it is widely recognized that stochastic gradient descent behaves poorly compared to, e.g., quasi-Newton methods such as L-BFGS \citep{nocedal1980updating} or support vector machines. It can be debated that the existence of stochastic gradient descent in this context is its ease of parallelization. We review the state of the art in parallel machine learning in the next section.
+
+\section{Related Work}
+In the last decade, data volumes have grown faster than computational power of processors. For big datasets the major concern is the time of computation, not the size of the data itself. For example, randomized first-order methods can show significant speed-up. However, they obtain low or medium accuracy solutions by using only first-order information from the objective, such as gradient estimates \citep{nesterov2013first}. The natural way to quickly process large datasets is a usage of parallelization. To process the data in such a distributed fashion, efficient algorithms are required. Key aspect of those parallelized algorithms is their performance. The performance metrics for parallel machine learning algorithm is basically based on (i) difference on predictive performance between obtained parallel hypothesis and obtained serial hypothesis, (ii) communication time between workers/processors to find parallel hypothesis, (iii) speed-up of the parallel version of the algorithm when running on some number of  workers/processors. Heuristically, a parallel system uses more sophisticated data processing and hypothesis/solution finding techniques than a serial system. Either a single solution is maintained throughout the optimization process or multiple solutions are generated and used for a joint solution. In this regard, hypothesis generation in parallel system is performed by using following communication routines between workers: (1) the meta-data is exchanged between workers during the optimization phase and at the end in aggregation phase, (2) hypothesis are generated in parallel without the exchange of meta-data during the optimization phase and exchange of meta-data at the end in aggregation phase.\par
+
+Both types of meta-data exchange are exemplary in gradient descent (GD) and stochastic gradient descent (SGD).  There are some algorithms proposed for parallelization of gradient descent. For example, Distributed subgradient \citep{chu2007map, teo2009bundle}, Distributed convex solver \citep{mcdonald2009efficient} and Multicore stochastic gradient \citep{zinkevich2009slow}. Distributed subgradient is based on distributed computing of gradients in each worker that keeps partition of data and aggregation of those gradients for a global update step. On the other hand, Distributed convex solver tries different strategy by solving sub-problems in each worker/processor in parallel and then averaging the results to retrieve a final joint result. For the former, quality of the hypothesis is optimal because of meta-data exchange throughout the whole process. However, it requires aggregation of all gradients for a global update step which is prohibitive for communication. For the latter, communication costs are low, but convergence rate is not optimal. The convergence rate of parallel SGD can be improved by the method named stochastic average gradient SAG \citep{polyak1992acceleration}. In this case, rather than finding the average of hypotheses at the end, an iterative average of hypotheses are maintained in each iteration.  In other words, for each instance, hypotheses are averaged which is computationally prohibitive. \citep{dekel2012optimal} proposed mini-batch SGD which relaxes hypotheses averaging condition to mini-batch of data rather than single data instance. Despite of a runtime improvement, this method has slower convergence rates. \par
+
+Another set of methods that can be parallelized are ensemble methods. Ensemble methods are learning algorithms that builds a set of hypotheses and then predict an output for unseen instances by taking a weighted or a majority vote of predictions of this set of hypotheses. Hypotheses are commonly generated from different data distributions. For example, an ensemble method bagging can be parallelized by computing hypotheses on samples from common big dataset \citep{breiman1996bagging}. Parallelized bagging can be enhanced with distributed boosting. Distributed boosting is a technique for obtaining highly accurate hypothesis ensembles, where the hypotheses are generated in a distributed fashion from disjoint data samples, with the weights on the data instances adaptively set according to the performance of previous hypotheses \citep{lazarevic2002boosting}. \par
+
+For the implementation of parallelized algorithms, special parallel machine learning frameworks are available such as Hadoop MapReduce \citep{dean2008mapreduce, shvachko2010hadoop} and Spark \citep{sparks2013mli, zaharia2012fast}. We used Spark framework and algorithms from its machine learning library to compare with our parallelization method. Chosen algorithms are SGD and LBFGS-based and performing periodic meta-data exchange and aggregation-at-end optimization strategy.  We will talk more about these later in next sections. \par
+
+The parallelization strategy \textit{Parallel Radon Machine}  is similar to aggregation at-the-end optimization strategies. With a help of Radon point as an aggregation operator it can be applied to various expected loss minimizations. However, it differs from parallel SGD where parallel SGD uses SGD update rule and meta-data exchange within the optimization process. Our strategy aggregates weak hypotheses to a single formed stronger one; it differs from boosting that previous weak hypotheses are not updated based on their predictive performance.  Basically, found weak hypotheses are independent of each other and after generation, they are only used for aggregation. It is different from bagging in a sense that ensemble of weak hypotheses are not preserved for predictions such as the weighted or majority vote, they are only used for aggregation to single stronger hypothesis.
+
+\section{Preliminaries}
+In geometry, Radon\textquotesingle s Theorem states that for any set $\mathbb P$ of $\displaystyle d+2$  points in $\displaystyle d$-dimensional space $\mathbb R^d$, one can partition $\mathbb P$ into two disjoint sets $\mathbb P_1$, $\mathbb P_2$, such that their convex hulls intersect \citep{radon1921mengen}. Two disjoint sets $\mathbb P_1$ and $\mathbb P_2$ are called Radon partitions of a point set $\mathbb P$. A point in the intersection of convex hulls is called a Radon point of this point set. For instance, in Euclidean space where $\displaystyle d = 2$, any set of four points can be partitioned in one of three ways. In a first case, it can be a triangle of points and a single point, where the convex hull of that triangle contains that single point. The Radon point here is the single point itself which denotes the intersection of triangle of points and single point. In a second case, it can be two pairs of points which are the endpoints of two intersecting line segments. It is easily seen that the intersection is a Radon point. Finally, in a third case, the points can reside in one line, where line segment formed by one pair of points contains other line segment formed by second pair of points. Here any point from containing line segment can be chosen as a Radon point.
+
+\begin{figure}[H]
+  \includegraphics[width=\linewidth]{rr2.png}
+  \caption{Three sets of four points in the plane, the multipliers solving the system of four linear equations for these points, the Radon partitions formed by separating the points with positive multipliers from the points with negative multipliers and dashed circles for denoting Radon points.}
+  \label{fig:radonpoints}
+\end{figure}
+
+For a general case, consider any set $\mathbb P$ of points where $\displaystyle \mathbb P = \{z_{1},z_{2},\dots ,z_{{d+2}}\}\subset \mathbb R^d$ of $\displaystyle d+2$ points in $\displaystyle d$-dimensional space. Then there exists a set of multipliers $\displaystyle \alpha = \{\alpha_{1},\alpha_{2},\dots ,\alpha_{{d+2}}\}$, not all of which are equal to zero, which solves the system of linear equations \[\sum _{{i=1}}^{{d+2}}\alpha_{i}\cdot z_{i}=0,\quad \sum _{{i=1}}^{{d+2}}\alpha_{i}=0,\]
+where there are $\displaystyle d + 2$  unknowns (multipliers). The set of multipliers is found by the original points and used later for calculating Radon point.  Assume there is a nonzero solution $\displaystyle \alpha = \{\alpha_{1},\alpha_{2},\dots ,\alpha_{{d+2}}\}.$ Then all \textit{positive} entries in $\displaystyle \alpha$ form the weight set $\displaystyle \alpha^+$. All \textit{negative} ones form $\displaystyle \alpha^-$ . And $\displaystyle I^+$ represents the indices of multipliers in $\displaystyle \alpha$ which are positive; $\displaystyle I^-$ represents the indices of multipliers in $\displaystyle \alpha$ which are negative. If we choose the points from $\mathbb P$ whose indices are present in $\displaystyle I^+$  we will obtain Radon partition $\mathbb P_1$ and if we choose the points from $\mathbb P$ whose indices are present in $\displaystyle I^-$  we will obtain Radon partition $\mathbb P_2$ where convex hulls of $\mathbb P_1$ and $\mathbb P_2$ intersects. Then Radon Point $\displaystyle p:$ \[p={\sum_{{i\in I^{+}}}{\frac {\alpha_{i}}{sum}}z_{i}} = {\sum_{{j\in I^{-}}}{\frac {-\alpha_{j}}{sum}}z_{j}},\]
+where \[sum = \sum_{i = 0}^{|\alpha^{+}|}{\alpha_{i}} = -\sum_{j = 0}^{|\alpha^{-}|}{\alpha_{j}}.\]
+The left hand side of the equation of $\displaystyle p$ expresses this point as a convex composition of the points in $\mathbb P_1,$  and the right hand side expresses it as a a convex composition of the points in $\mathbb P_2.$  Therefore,  $\displaystyle p$ belongs to convex hulls of both $\mathbb P_1$  and $\mathbb P_2$ . With this way, one can construct Radon point efficiently by solving the system of linear equations for the multipliers using Gaussian elimination or other efficient algorithms \citep{clarkson1996approximating}.
+
+\section{Radon Parallelization}
+Classification or regression on a dataset intends to find an unknown dependence between data instances and their labels. The data instances are elements of an \textit  {input space $\mathbb X,$} their labels are elements of \textit  {output space $\mathbb Y,$} and the model or hypothesis is chosen from \textit  {hypothesis space $\mathbb F$} of hypotheses of the form $\displaystyle \textit{f}:\mathbb{X} \rightarrow \mathbb{Y}.$  Our parallelization method is suitable for both classification and regression. The method looks for hypotheses of the form $\displaystyle f(Z) = W^{T}Z$ which is equivalent to 
+\[f (z_1, z_2, z_3,\dots, z_{n}) = w_0 + w_1z_1 + w_2z_2 + w_3z_3 + \dots + w_nz_n\] where $\displaystyle Z = \{z_1, z_2, z_3,\dots, z_{n}\}$  represents values for \textit{n} number of attributes of data instance \textit{Z.} And $\displaystyle W = \{w_0, w_1, w_2, w_3, \dots, w_n\}$  represents weight set for the hypothesis. Here, $\displaystyle {w_1, w_2, w_3, \dots, w_n}$  are normal weights and $\displaystyle w_0$ expresses an intercept or a bias for a hypothesis $\displaystyle f.$ 
+
+\begin{algorithm}
+\caption{Parallel Radon Machine}\label{euclid}
+
+\textbf{Input:} algorithm $\mathbb L$, dataset $\displaystyle D \subseteq  \mathbb{X} \times \mathbb{Y}$, Radon number $\displaystyle r \in \mathbb{N}$,
+\par \ \ \ \ \ \  \ \ \ \ and number of iterations $\displaystyle h \in \mathbb{N}$ \par
+\textbf{Output:} hypothesis $\displaystyle {f \in \mathbb{F}}$ 
+
+\begin{algorithmic}[1]
+\State \textbf{divide} $\displaystyle D$ into $\displaystyle r^h$ subsets $\displaystyle D_i$ %\underline{of almost equal size}
+\State \textbf{run} $\mathbb L$ in parallel to obtain $\displaystyle f = \mathbb{L}(D_i)$ 
+\State $\textit{S} \gets \displaystyle \{ f_1, f_2. \dots f_{ r^h}\}$
+\For {$\textit{i} = {1, \dots, h}$}
+\State \textbf{partition} \emph{S} into substes $\displaystyle S_1, S_2, \dots, S_{{\left | S \right |}/{r}}$ of size \emph{r}
+\State \textbf{calculate} $\displaystyle \tau(S_1), \tau(S_2), \dots, \tau(S_{{\left | S \right |}/{r}})  $  in parallel
+\State $\textit{S} \gets \displaystyle \{ \tau(S_1), \tau(S_2), \dots, \tau(S_{{\left | S \right |}/{r}}) \}$
+\EndFor
+\State \textbf{end for}
+\State \textbf{return} \underline{one} $\displaystyle {f \in S}$ 
+\end{algorithmic}
+\end{algorithm}
+
+The main point of the parallelization method is to divide the whole data to almost equally sized subsets and run the base learner on each of these subsets in parallel to obtain weak hypotheses and then iteratively aggregate them to single robust one. For the aggregation of hypotheses we use \emph{Gaussian} elimination method to find set of multipliers from weight vectors of weak hypotheses then use these multipliers to find the Radon point of them. As a base learner $\mathbb L$ we use \emph{Logistic} (logistic regression) and \emph{SMO} (John Platt's sequential minimal optimization algorithm for training a support vector classifier) from the WEKA machine learning workbench \citep{hall2009weka} which we discuss later on in this section. The number of iterations $\displaystyle h$ has to be chosen in a way that $\displaystyle h \geq 1$  and $\displaystyle r^h \leq |D|.$ Therefore, the algorithm divides whole dataset to $\displaystyle r^h$ subsets $\displaystyle D_1,\dots, D_{r^h}$ (line 1) of almost equal size and runs our chosen base learner in parallel to obtain weak hypotheses $\displaystyle f_1, \dots, f_{r^h}$. These hypotheses are put together in a set \emph{S} for iterative aggregation to form single robust one at the end (line 4-8). For iterative aggregation, set \emph{S} is again divided into subsets of exact size \emph{r} (line 5) and calculation of a Radon point is parallelized for each subset (line 6). The $\displaystyle \tau$ operator denotes the Radon point calculation. On line 7, formed hypotheses after the Radon point calculation is assigned to set \emph{S} where previous hypotheses are not retained. This process continues until we end up with single strong hypothesis as compared to original algorithm on \citep{kamp} where \emph{S} can contain multiple hypotheses at the end and one is returned randomly. \par
+
+As described above, the parallelization method finds a hypothesis with linear weight set. In this regard, we limit our parallelization method to linear hypothesis spaces with common notion of convexity. According to \citep{kay1971axiomatic}, the calculation of a Radon point in \emph{d}-dimensional space from set of $\displaystyle d+2$ points can be regarded as a convex optimization problem. However, the Radon number $\displaystyle r$ is defined for the hypothesis space. For example, the weight set $\displaystyle W$ which is defined above has cardinality of $\displaystyle n + 1$ where $\displaystyle n$ is the number of attributes of one data instance. It is $\displaystyle n + 1$ because, we additionally consider intercept $\displaystyle w_0$ for hypothesis generation. In this case, the dimension $\displaystyle d$ of the weight vector becomes $\displaystyle d = n + 1$ where the Radon number is $\displaystyle r = d + 2$ which is in turn $\displaystyle n + 1 + 2.$  So, the hypotheses generated by a base learner $\mathbb L$ can be represented as a element of the Euclidean space $\mathbb R^d$ such that convexity of the problem is maintained. Keeping that in mind, one can calculate Radon point of hypotheses by solving system of linear equations of size $\displaystyle r \times r.$ \par
+
+In the following, we give the details of the algorithms used to build and test our parallelization method. For base learners, we use \textbf{weka.classifiers.functions.Logistic}, \textbf{weka.classifiers.functions.SMO} from WEKA machine learning workbench. The former is a class for building and using a multinomial logistic regression model with a ridge estimator \citep{le1992ridge}. However, there are some changes in the implementation as compared to the original paper. If $\displaystyle n$ data instances with $\displaystyle m$ attributes have $\displaystyle k$ class labels, the parameter matrix $\displaystyle B$ will have dimensions $\displaystyle m \times (k-1).$ The (negative) multinomial log-likelihood $\displaystyle L$ is minimized to build the matrix $\displaystyle B$ during the optimization process. For this, a quasi-Newton method is utilized to search for the optimal values of the $\displaystyle m \times (k-1)$ variables \citep{xu}. The original API does not provide a method to build a classifier from initial weights. This is important for testing purposes in cross validation. We modified the API to make it possible. The latter implements John Platt's sequential minimal optimization algorithm for training a support vector classifier \citep{platt1999fast, keerthi2001improvements, hastie1998classification}. The implementation replaces all missing values in data instances and converts nominal attributes into binary attributes. All attributes are normalized by default. In that case obtained coefficients/weights are based on the normalized data instances, not the original dataset \citep{frank}. In our parallelization method we disabled normalization and standardization to make it comparable to the Spark implementation. In the algorithm, multi-class problems are solved using pairwise classification. However, in our implementation we restrict it to binary classification problems. Again, the API is modified for building a classifier from initial weights which is just working for binary classification problems. \par
+
+To compare predictive performance and runtime of our parallelization method we use Spark learners \textbf{LogisticRegressionWithSGD}, \textbf{LogisticRegressionWithLBFGS} and \textbf{SVMWithSGD} from \textbf{org.apache.spark.mllib.classification} package. The first and second one is compared to parallelized version of \textbf{weka.classifiers.functions.Logistic} and third one to \textbf{weka.classifiers.functions.SMO}. At the time of writing, Spark Mllib uses two optimization methods, \emph{SGD} and \emph{L-BFGS}. These methods can exhibit different convergence rates depending on the properties of the objective function. For the common standard and simplicity of the API, we prefer \emph{SGD} over \emph{L-BFGS} in early parameter selection. However, we also use \emph{L-BFGS} version of logistic regression with default parameters for comparison. The API of \emph{LogisticRegressionWithLBFGS} does not provide a way to obtain optimal parameters for learning except initialization of initial weights. The first class \emph{LogisticRegressionWithSGD} trains a classification model for binary logistic regression using SGD. The second class \emph{SVMWithSGD} trains an SVM using SGD and third class \emph{LogisticRegressionWithLBFGS} trains a classification model for multinomial or binary logistic regression using Limited-memory BFGS. Standard feature scaling is applied in L-BFGS implementation by default. \emph{L2} regularization is used for all three algorithms during learning. \par
+
+\textbf{Why do not we use all three Spark Mllib algorithms inside Parallel Radon Machine?}  Spark holds input data as \emph{RDD} (resilient distributed datasets). It is a main data structure of the Spark framework. RDDs are logically partitioned, such that each partition holds a subset of the data. Partitions are assigned to workers/executors in a cluster mode or to worker threads in a local mode. For fast in-memory processing each partition/split will be in RAM. In our parallelization method we map each partition to one model vector obtained by running base learning algorithm inside map function. Then, later on we aggregate those vectors together. \emph{MapReduce} is a functional programming paradigm, such that functions are objects; each map and reduce function is serialized and then deserialized at workers to achieve parallel processing. Convention of serialization states that every object/reference inside a serializable object has to be serializable. Spark Mllib algorithms are working on RDDs and to create an RDD, single \emph{SparkContext} object is required. In our case, we need to create an RDD inside the map function to use Spark\textquotesingle s algorithms. However, it is not possible, because the SparkContext object is not serializable. Then the alternative is to use algorithms from WEKA machine learning workbench inside map functions and we try to use comparable algorithms there.
+
+
+\section{Empirical Evaluation}
+In our empirical evaluation we compare the \emph{Parallel Radon machine} to an execution of Spark learner with the same amount of data. All experiments are performed on the same computer with \textbf{Intel(R) Core(TM) i7-3610QM} processor where we cannot test with big Radon number \emph{r} and large number of iterations \emph{h}. For the distributed processing on worker threads, environment provides 8GB of RAM with 8 CPUs at the frequency of 2.3 GHz. \par
+
+%in the same distributed environment with a limited number of processors
+%In other words, all experiments are performed on //some number of computing nodes with //frequency and //ram.
+
+
+\textbf{What is the performance of our parallelization method in practice?} We performed experiments on $\displaystyle 4$  classification datasets where we compared the predictive performance and runtime of the parallelization method on chosen base learner with a chosen Spark learner. The parellelized version of \textbf{weka.classifiers.functions.Logistic} is compared with \textbf{LogisticRegressionWithSGD} and \textbf{LogisticRegressionWithLBFGS}; the parellelized \textbf{weka.classifiers.functions.SMO} is compared with \textbf{SVMWithSGD}. For both comparisons the performance of hypothesis is evaluated by using \emph{10}-fold cross validation and by producing average test accuracy over all folds. By utilizing \emph{10}-fold cross validation we obtain the statistical stability that single train-test split does not provide. The datasets are taken from openML \citep{vanschoren2014openml} and UCI Machine Learning Repository \citep{lichman2013uci} namely \emph{codrna}, \emph{poker}, \emph{SEA\_50} and \emph{SUSY}. They all are binary classifications datasets with real valued attributes where \emph{codrna} has  $\displaystyle 488565$ data instances, one data instance has $\displaystyle 8$ attributes, \emph{poker} has $\displaystyle 1025010$ instances with $\displaystyle 10$ attributes, \emph{SEA\_50} has $\displaystyle 10^6$  instances with $\displaystyle 3$ attributes and \emph{SUSY} has $\displaystyle 5 \times 10^6$  instances with $\displaystyle 18$ attributes. Radon number $\displaystyle r$ is detected automatically by number of attributes and $\displaystyle h$ is restricted to dataset size where $\displaystyle r^h$ cannot exceed it, since the dataset is divided to $\displaystyle r^h$ subsets of size $\displaystyle n$ and we request $\displaystyle n > 1.$ In Figure 2, we show predictive performance of \emph{Parallel Radon Machine} for $\displaystyle h = 1, 2, 3$ on chosen datasets. For each value of \emph{h} and for each dataset with the corresponding Radon number $\displaystyle r$ we obtain polynomial $\displaystyle r^h$ number of splits. Figure \ref{fig:performanceprm}(a) depicts average cross validation accuracy of our parallelization method with base learner \emph{Logistic}. Predictive performance of \emph{Logistic} is decent on  \emph{codrna}, \emph{SEA\_50} and \emph{SUSY} datasets. \emph{Poker} is found to be a challenging dataset for classification algorithms. For this dataset, obtaining 50\% accuracy with linear hypothesis spaces is reasonable, because for better accuracy artifical neural network is utilized \citep{neuroph}. However, for \emph{codrna} dataset it falls behind the base learner \emph{SMO} in Figure \ref{fig:performanceprm}(b). For all comparable Spark algorithms the same number of worker threads is used. For instance,  if \emph{Parallel Radon Machine} with the base learner \emph{Logistic} uses $\displaystyle11^3$ threads for \emph{codrna} dataset with $\displaystyle h=3$, then \emph{LogisticRegressionWithSGD} and \emph{LogisticRegressionWithLBFGS} do the same.
+
+%HIGGS has $\displaystyle 11 \times 10^6$ data instances, one data instance has $\displaystyle 28$ attribute
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+title={(a) Base learner: \emph{Logistic}},
+xbar, xmin=0, xmax=100,
+width=14cm, height=8cm, enlarge y limits=0.2,
+xlabel={10-fold Cross Validation Accuracy},
+symbolic y coords={codrna, poker, SEA\_50, SUSY},
+ytick=data,
+%following three for making percentage sign appear
+xticklabel={\pgfmathparse{\tick}\pgfmathprintnumber{\pgfmathresult}\%},
+    point meta={x},
+nodes near coords,
+ nodes near coords align={horizontal},
+legend style={
+	at={(0.5,-0.25)},
+        	anchor=north,
+	legend columns=-1,
+	/tikz/every even column/.append style={column sep=0.5cm}
+	},
+]
+\addplot coordinates {(90.07,codrna) (50.65,poker) (84.17,SEA\_50) (78.83,SUSY)};
+\addplot coordinates {(90.08,codrna) (49.93,poker) (84.17,SEA\_50) (78.83,SUSY)};
+\addplot coordinates {( 90.12,codrna) (50.11,poker) (84.18,SEA\_50) (78.88,SUSY)};
+\end{axis}
+\end{tikzpicture}
+\end{figure}
+
+%\hfill %\hspace{1cm}%
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+title={(b) Base learner: \emph{SMO}},
+xbar, xmin=0, xmax=100,
+width=14.5cm, height=3.5cm, enlarge y limits=0.5,
+xlabel={10-fold Cross Validation Accuracy},
+symbolic y coords={codrna},
+ytick=data,
+%following three for making percentage sign appear
+xticklabel={\pgfmathparse{\tick}\pgfmathprintnumber{\pgfmathresult}\%},
+point meta={x},
+nodes near coords, nodes near coords align={horizontal},
+legend style={
+	at={(0.5,-0.6)},
+        	anchor=north,
+	legend columns=-1,
+	/tikz/every even column/.append style={column sep=0.5cm}
+	},
+]
+\addplot coordinates {(92.05,codrna)};
+\addplot coordinates {(91.91,codrna)};
+\addplot coordinates {(91.65,codrna)};
+\legend{$h=1$, $h=2$, $h=3$}
+\end{axis}
+\end{tikzpicture}
+\caption{Predictive performance of \emph{Parallel Radon Machine} for $\displaystyle h=1, 2, 3$ on \emph{codrna}, \emph{poker}, \emph{SEA\_50}
+and \emph{SUSY} datasets. Number of threads $\displaystyle r^h$ based on Radon number $\displaystyle r$ of a dataset and $\displaystyle h$ iteration parameter:  \{codrna, $\displaystyle 11^h$\},  \{poker, $\displaystyle 13^h$\}, \{SEA\_50, $\displaystyle 6^h$\}, \{SUSY, 
+$\displaystyle 21^h$\}. In (b) base learner \emph{SMO} only tested on the \emph{codrna} dataset.} 
+%Radon numbers: \{codrna, 11\}, \{SUSY, 21\}, \{HIGGS, 31\}.% 
+\label{fig:performanceprm}
+\end{figure}
+
+%SOME INFO%
+The results, shown in Figure 3, indicate predictive performance of Spark learners on the same datasets for comparison. On some datasets \emph{Parallel Radon Machine} even achieved higher accuracy than the comparable Spark learner. For instance, in Figure \ref{fig:performancespark}(a), \emph{LogisticRegressionWithSGD} is outperformed by \emph{Parallel Radon Machine} with the base learner \emph{Logistic} in the SEA\_50 dataset. It also slightly falls behind in SUSY dataset. This also applies to LBFGS version in the SEA\_50 dataset. In Figure \ref{fig:performancespark}(b), it achieves almost the same accuracy for the other datasets without performing parameter selection. \par
+
+%SPARK measuremensts%
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+title={(a) Spark learner: \emph{LogisticRegressionWithSGD}},
+xbar, xmin=0, xmax=100,
+width=14cm, height=8cm, enlarge y limits=0.2,
+xlabel={10-fold Cross Validation Accuracy},
+symbolic y coords={codrna, poker, SEA\_50, SUSY},
+ytick=data,
+%following three for making percentage sign appear
+xticklabel={\pgfmathparse{\tick}\pgfmathprintnumber{\pgfmathresult}\%},
+    point meta={x},
+nodes near coords,
+ nodes near coords align={horizontal},
+legend style={
+	at={(0.5,-0.25)},
+        	anchor=north,
+	legend columns=-1,
+	/tikz/every even column/.append style={column sep=0.5cm}
+	},
+]
+\addplot coordinates {(90.00,codrna) (49.95,poker) (58.87,SEA\_50) (75.41,SUSY)};
+\addplot coordinates {(90.04,codrna) (49.98,poker) (63.62,SEA\_50) (75.36,SUSY)};
+\addplot coordinates {(89.99,codrna) (50.06,poker) (58.79,SEA\_50) (75.41,SUSY)};
+\end{axis}
+\end{tikzpicture}
+\end{figure}
+
+
+%second figure
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+title={(b) Spark learner: \emph{LogisticRegressionWithLBFGS}},
+xbar, xmin=0, xmax=100,
+width=14cm, height=8cm, enlarge y limits=0.2,
+xlabel={10-fold Cross Validation Accuracy},
+symbolic y coords={codrna, poker, SEA\_50, SUSY},
+ytick=data,
+%following three for making percentage sign appear
+xticklabel={\pgfmathparse{\tick}\pgfmathprintnumber{\pgfmathresult}\%},
+    point meta={x},
+nodes near coords,
+ nodes near coords align={horizontal},
+legend style={
+	at={(0.5,-0.25)},
+        	anchor=north,
+	legend columns=-1,
+	/tikz/every even column/.append style={column sep=0.5cm}
+	},
+]
+\addplot coordinates {(89.68,codrna) (50.39,poker) (72.66,SEA\_50) (78.57,SUSY)};
+\addplot coordinates {(89.66,codrna) (50.35,poker) (72.67,SEA\_50) (78.57,SUSY)};
+\addplot coordinates {(89.68,codrna) (50.33,poker) (72.66,SEA\_50) (78.57,SUSY)};
+\end{axis}
+\end{tikzpicture}
+\end{figure}
+
+
+%third figure
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+title={(c) Spark learner: \emph{SVMWithSGD}},
+xbar, xmin=0, xmax=100,
+width=14cm, height=3.5cm, enlarge y limits=0.5,
+xlabel={10-fold Cross Validation Accuracy},
+symbolic y coords={codrna},
+ytick=data,
+%following three for making percentage sign appear
+xticklabel={\pgfmathparse{\tick}\pgfmathprintnumber{\pgfmathresult}\%},
+point meta={x},
+nodes near coords, nodes near coords align={horizontal},
+legend style={
+	at={(0.5,-0.6)},
+        	anchor=north,
+	legend columns=-1,
+	/tikz/every even column/.append style={column sep=0.5cm}
+	},
+]
+\addplot coordinates {(90.04,codrna)};
+\addplot coordinates {(90.04,codrna)};
+\addplot coordinates {( 90.05,codrna)};
+\legend{$h=1$, $h=2$, $h=3$}
+\end{axis}
+\end{tikzpicture}
+\caption{Predictive performance of Spark learners on the same datasets for comparison. Number of threads $\displaystyle r^h$ based on Radon number $\displaystyle r$ of a dataset and $\displaystyle h$ iteration parameter:  \{codrna, $\displaystyle 11^h$\},  \{poker, $\displaystyle 13^h$\}, \{SEA\_50, $\displaystyle 6^h$\}, \{SUSY, $\displaystyle 21^h$\}. In (c) Spark learner \emph{SVMWithSGD} only tested on the \emph{codrna} dataset. In (b) for Spark learner \emph{LogisticRegressionWithLBFGS}, parameter selection is not performed.}
+\label{fig:performancespark}
+\end{figure}
+
+Figure \ref{fig:performancespark}(c) shows the predictive performance of Spark counterpart of the parallelized version of \emph{SMO} algorithm. On \emph{codrna} dataset, it is worse up to 1.5\% - 2\%. 
+
+\textbf{How does the runtime depend on iteration parameter \emph{h}?}
+Figure 4 shows runtime of Parallel Radon Machine on different datasets for different choices of \emph{h}. Total runtime is calculated by averaging runtimes of all folds in \emph{10}-fold cross validation. With the bigger value of \emph{h}, runtime of parallelization method decreases. Because with bigger \emph{h}, number of splits of dataset increases through split parameter $\displaystyle r^h.$ However, we choose \emph{h} in a way that number of threads $\displaystyle r^h$ does not become polynomially big. For example, for codrna dataset whose Radon number $\displaystyle r = 8 + 1 + 2 = 11$ and for number of iterations $\displaystyle h = 3$, number of data partitions will be $\displaystyle 1331$ and after performing weak hypotheses generation we will have $\displaystyle 1331$ partitions each having just \emph{one} hypothesis. Then the following flow occurs through iterative Radon point calculation ($\displaystyle \sim$ denotes repartitioning, and $\displaystyle \Rightarrow$ denotes Radon point calculation) until we end up with one robust hypothesis: \[1331:1 \sim 121:11 \Rightarrow 121:1 \sim 11:11 \Rightarrow 11:1 \sim 1:11 \Rightarrow 1:1\]
+On the other hand, Spark learners choose their own best splitting strategy on a dataset determining their number of partitions. While Spark learners do not perform additional Radon point calculation, results shows that Parallel Radon machine achieves better runtime in comparison with some Spark learners for different choices of \emph{h}. Figure \ref{fig:runtimeprm}(a) demonstrates the average cross validation runtime of \emph{Parallel Radon Machine} with the base learner \emph{Logistic}. While $\displaystyle h$ gets bigger, number of splits gets polynomially bigger. In this case, the parallelizm level ensures speed-up. This is  obvious for \emph{codrna} and \emph{poker} datasets for  $\displaystyle h = 1, 2, 3$. In fact, \emph{SMO} algorithm shows drastical speed-up in Figure \ref{fig:runtimeprm}(b). Our findings shows that this algorithm is not suitable for parallelization when data is not normalized. As we mentioned before, we disabled normalization for this algorithm to make it comparable to \emph{SVMWithSGD}. While \emph{SVMWithSGD} works well without normalization, for partitions/splits with a lot of data instances \emph{SMO} drastically falls behinds it in terms of runtime as depicted in Figure \ref{fig:runtimeprm}(b) and Figure \ref{fig:runtimespark}(c). Therefore, we did not test that algorithm on the other datasets. However, Figure \ref{fig:performanceprm}(b) shows that  \emph{SMO} can display good convergence rates.
+
+%However, we choose \emph{h} in a way that $\displaystyle r^h$ does not exceed number of workers/processors available.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+title={(a) Base learner: \emph{Logistic}},
+xbar, xmin=0, xmax=100,
+width=14cm, height=8cm, enlarge y limits=0.2,
+xlabel={10-fold average Cross Validation Runtime in seconds},
+symbolic y coords={codrna, poker, SEA\_50, SUSY},
+ytick=data,
+%following three for making percentage sign appear
+xticklabel={\pgfmathparse{\tick}\pgfmathprintnumber{\pgfmathresult}s},
+    point meta={x},
+nodes near coords,
+ nodes near coords align={horizontal},
+legend style={
+	at={(0.5,-0.25)},
+        	anchor=north,
+	legend columns=-1,
+	/tikz/every even column/.append style={column sep=0.5cm}
+	},
+]
+\addplot coordinates {(31.45,codrna) (41.28,poker) (21.01,SEA\_50) (64.64,SUSY)};
+\addplot coordinates {(10.82,codrna) (28.49,poker) (25.01,SEA\_50) (36.46,SUSY)};
+\addplot coordinates {(8.97,codrna) (18.69,poker) (19.11,SEA\_50) (53.42,SUSY)};
+\end{axis}
+\end{tikzpicture}
+\end{figure}
+
+%second figure
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+title={(b) Base learner: \emph{SMO}},
+xbar, xmin=0, xmax=5500,
+width=14cm, height=3.25cm, enlarge y limits=0.5,
+xlabel={10-fold average Cross Validation Runtime in seconds},
+symbolic y coords={codrna},
+ytick=data,
+%following three for making percentage sign appear
+xticklabel={\pgfmathparse{\tick}\pgfmathprintnumber{\pgfmathresult}s},
+point meta={x},
+nodes near coords, nodes near coords align={horizontal},
+legend style={
+	at={(0.5,-0.65)},
+        	anchor=north,
+	legend columns=-1,
+	/tikz/every even column/.append style={column sep=0.5cm}
+	},
+]
+\addplot coordinates {(4827.95,codrna)};
+\addplot coordinates {(259.57,codrna)};
+\addplot coordinates {(18.61,codrna)};
+\legend{$h=1$, $h=2$, $h=3$}
+\end{axis}
+\end{tikzpicture}
+\caption{Runtime of Parallel Radon Machine on the same datasets for $\displaystyle h=1, 2, 3$. 
+%Radon numbers: \{codrna, 11\}, \{SUSY, 21\}, \{HIGGS, 31\}.%
+Number of threads $\displaystyle r^h$ based on Radon number $\displaystyle r$ of a dataset and $\displaystyle h$ iteration parameter:  \{codrna, $\displaystyle 11^h$\},  \{poker, $\displaystyle 13^h$\}, \{SEA\_50, $\displaystyle 6^h$\}, \{SUSY, 
+$\displaystyle 21^h$\}. In (b) base learner \emph{SMO} only tested on the \emph{codrna} dataset.}
+\label{fig:runtimeprm}
+\end{figure}
+
+
+%SOME INFO, can be extended
+ The runtime of Spark learners is shown in Figure 5. \emph{Parallel Radon Machine} with the base learner \emph{Logistic} outperforms \emph{LogisticRegressionWithSGD} in all chosen datasets with $\displaystyle h=1, 2, 3$.  However, it falls behind LBFGS implementation in most cases as shown in Figure \ref{fig:runtimespark}(b). \par
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+title={(a) Spark learner: \emph{LogisticRegressionWithSGD}},
+xbar, xmin=0, xmax=300,
+width=14cm, height=8cm, enlarge y limits=0.2,
+xlabel={10-fold average Cross Validation Runtime in seconds},
+symbolic y coords={codrna, poker, SEA\_50, SUSY},
+ytick=data,
+%following three for making percentage sign appear
+xticklabel={\pgfmathparse{\tick}\pgfmathprintnumber{\pgfmathresult}s},
+    point meta={x},
+nodes near coords,
+ nodes near coords align={horizontal},
+legend style={
+	at={(0.5,-0.25)},
+        	anchor=north,
+	legend columns=-1,
+	/tikz/every even column/.append style={column sep=0.5cm}
+	},
+]
+\addplot coordinates {(88.91,codrna) (54.16,poker) (75.65,SEA\_50) (238.22,SUSY)};
+\addplot coordinates {(46.12,codrna) (66.82,poker) (77.62,SEA\_50) (264.34,SUSY)};
+\addplot coordinates {(44.20,codrna) (53.80,poker) (74.57,SEA\_50) (250.89,SUSY)};
+\end{axis}
+\end{tikzpicture}
+\end{figure}
+
+
+%second figure
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+title={(b) Spark learner: \emph{LogisticRegressionWithLBFGS}},
+xbar, xmin=0, xmax=100,
+width=14cm, height=8cm, enlarge y limits=0.2,
+xlabel={10-fold average Cross Validation Runtime in seconds},
+symbolic y coords={codrna, poker, SEA\_50, SUSY},
+ytick=data,
+%following three for making percentage sign appear
+xticklabel={\pgfmathparse{\tick}\pgfmathprintnumber{\pgfmathresult}s},
+    point meta={x},
+nodes near coords,
+ nodes near coords align={horizontal},
+legend style={
+	at={(0.5,-0.25)},
+        	anchor=north,
+	legend columns=-1,
+	/tikz/every even column/.append style={column sep=0.5cm}
+	},
+]
+\addplot coordinates {(3.87,codrna) (2.76,poker) (2.90,SEA\_50) (40.22,SUSY)};
+\addplot coordinates {(3.94,codrna) (2.59,poker) (2.92,SEA\_50) (44.23,SUSY)};
+\addplot coordinates {(3.95,codrna) (2.70,poker) (2.83,SEA\_50) (43.90,SUSY)};
+\end{axis}
+\end{tikzpicture}
+\end{figure}
+
+
+%third figure
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+title={(c) Spark learner: \emph{SVMWithSGD}},
+xbar, xmin=0, xmax=100,
+width=14cm, height=3.5cm, enlarge y limits=0.5,
+xlabel={10-fold average Cross Validation Runtime in seconds},
+symbolic y coords={codrna},
+ytick=data,
+%following three for making percentage sign appear
+xticklabel={\pgfmathparse{\tick}\pgfmathprintnumber{\pgfmathresult}s},
+point meta={x},
+nodes near coords, nodes near coords align={horizontal},
+legend style={
+	at={(0.5,-0.55)},
+        	anchor=north,
+	legend columns=-1,
+	/tikz/every even column/.append style={column sep=0.5cm}
+	},
+]
+\addplot coordinates {(38.43,codrna)};
+\addplot coordinates {(43.67,codrna)};
+\addplot coordinates {(44.05,codrna)};
+\legend{$h=1$, $h=2$, $h=3$}
+\end{axis}
+\end{tikzpicture}
+\caption{Runtime of Spark Learners on different datasets for comparison.
+%Radon numbers: \{codrna, 11\}, \{SUSY, 21\}, \{HIGGS, 31\}.%
+ Number of threads $\displaystyle r^h$ based on Radon number $\displaystyle r$ of a dataset and $\displaystyle h$ iteration parameter:  \{codrna, $\displaystyle 11^h$\},  \{poker, $\displaystyle 13^h$\}, \{SEA\_50, $\displaystyle 6^h$\}, \{SUSY, $\displaystyle 21^h$\}. In (c) Spark learner \emph{SVMWithSGD} only tested on the \emph{codrna} dataset. In (b) for Spark learner \emph{LogisticRegressionWithLBFGS}, parameter selection is not performed.}
+\label{fig:runtimespark}
+\end{figure}
+
+\textbf{How do we improve the performance metrics of learning?} Parameter selection is the problem of selecting a set of parameters for a learning algorithm with the aim of optimizing the algorithm\textquotesingle s performance. For this purpose, an unseen independent data sample is chosen and then cross-validation and grid search is applied to this sample to obtain best parameters. Those are two independent techniques. After parameter selection chosen sample is discarded and normal learning is performed on the rest of the data. For our parallelization method and comparable learners, we use parameter selection via \emph{10}-fold cross validation. For the base learner \textbf{weka.classifiers.functions.Logistic}  $\displaystyle C$ confidence parameter, $\displaystyle R$ ridge parameter which sets the ridge in log-likelihood are optimized. Intervals are [0.001, 0.01] and [1.0E-14, 1.0E-8] respectively. Moreover, for \textbf{weka.classifiers.functions.SMO}  $\displaystyle C$ the complexity constant, $\displaystyle L$ tolerance parameter and $\displaystyle P$ the epsilon for round of error are adjusted throughout $\displaystyle 10$-fold cross validation. Respective intervals are [2.0, 3.0], [1.0E-3, 1.0E-2], and [1.0E-13, 1.0E-12]. By optimizing these parameters, cross validation accuracy of \emph{Parallel Radon Machine} is improved for up to 2\%. \par
+
+For SGD-based spark learners, we optimize different set of parameters. While there are also other parameters that can be adjusted, for the sake of simplicity we choose the following four:
+\begin{enumerate}
+  \item $\displaystyle numIterations$ is the number of iterations for execution.
+  \item $\displaystyle stepSize$ is a scalar value indicating initial step size for GD. 
+  \item $\displaystyle regParam$ is the regularization parameter in L2 regularization.
+  \item $\displaystyle miniBatchFraction$ is the portion of the total data that is sampled in each iteration, to calculate the GD.
+\end{enumerate}
+
+For \textbf{LogisticRegressionWithSGD}  we refine $\displaystyle 1^{st}, 2^{nd}$ and $\displaystyle 4^{th}$ parameters where the grids are \{150, 200\},  \{20.0, 40.0, 80.0\} and \{0.1, 0.2\} respectively. But, for \textbf{SVMWithSGD}  we utilize $\displaystyle 1^{st}, 2^{nd}$ and $\displaystyle 3^{rd}$ parameters where the corresponding grids are \{150, 200\}, \{20.0, 40.0, 80.0\} and \{1.0/8192.0, 1.0/4096.0\}. By performing parameter search through these values, we improve cross validation accuracy of both algorithms up to significant 12\%. \textbf{LogisticRegressionWithLBFGS} is executed with default parameters in all experiments. However, it produces decent results even with default learning parameters as shown in Figure \ref{fig:performancespark}(b) and Figure \ref{fig:runtimespark}(b).
+ 
+
+\section{Conclusion}
+Since, we obtain Radon number $\displaystyle r$ from the dimension of dataset and use it along with iteration parameter $\displaystyle h$ for splitting it, in our experiments we used datasets where dimension is much smaller than the dataset size. In this case, we cannot test our parallelization method for high-dimensional spaces unless the dataset size is at least a multiple of the Radon number $\displaystyle r$ of the hypothesis space. Moreover, our experiments only consider linear hypothesis spaces. Learning on non-linear hypothesis spaces cause the same problems as in high-dimensional spaces. In the case of non-parametric machine learning methods such as kernel methods, the dimension of optimization problem can be equal to dataset size, since they often require far more parameters to train. \par
+
+For base learners in Parallel Radon Machine and corresponding Spark learners we considered only binary classification tasks. However, regression and multi-class classification problems can be considered in this context while it is also possible to obtain linear models there. \par
+
+\textbf{How does our parallelization method impact communication?} \emph{Parallel Radon Machine} is aggregation at the end strategy, where the communication overhead is low. In a basic sense, hypotheses are found in parallel and the only communication need arises in an aggregation phase at the end. While in Parallel SGD and other parallelizable methods, either information is exchanged for a global update step or intermediate hypotheses are updated based on their predictive performance. \par
+
+For the parameter selection we sample $\displaystyle 10000$ instances. This is because; parameter selection happens in driver node in cluster mode or main/driver thread in local mode and while the size of grid of parameters is bigger, one can face performance issues. As a rule of thumb, sampled data for parameter selection should be at least $\displaystyle \#attributes \times 20.$ We explicitly check this and dataset size versus sample size for consistency in our implementation. We specifically chose those 4 datasets with a suitable class imbalance. Class imbalance for \emph{codrna}, \emph{poker}, \emph{SEA\_50} and \emph{SUSY} datasets is around 33.3\% - 66.6\%, 50\% - 50\%, 61.5\% -  38.5\% and 50\% - 50\% respectively. In this case, we only use random sampling both in parameter optimization and in normal cross-validation. For datasets in which class imbalance differing significantly one can utilize stratified sampling for statistical stability. \par
+
+During the cross validation of \emph{Parallel Radon Machine} on base learners, the runtime not only depends the RDD manipulation for obtaining training and test sets and normal cross validation time, but also transformation from \emph{LabeledPoint} to \emph{Instance} to perform learning on WEKA algorithms. \emph{LabeledPoint} object describes one data instance in the Spark framework. \emph{Instance} object is the same for WEKA machine learning workbench.  This step is necessary, because WEKA does not work with Spark\textquotesingle s data structures. Otherwise one need to implement his/her own algorithm to work on \emph{LabeledPoint}. This transformation takes $\displaystyle \bigO{(|D_i|)}$ time for $\displaystyle i=1, 2,\dots, r^h$. With the careful choice of iteration parameter $h$, this can be minimized significantly. Since, the transformation is performed for each partition.
+
+While we considered careful comparison of our method with state-of-art parallel algorithms in Spark framework, it can also be interesting to evaluate the speed-up per worker/processor of our method. In other words, \emph{Parallel Radon Machine} can be compared against base learner itself when running both on the same dataset. With the usage $\displaystyle c = r^h$ workers/processors where each subset running in each worker/processor significant speed up can be made \citep{kamp}. On the other hand, running experiments in a local mode sometimes does not provide needed heuristics. It can be interesting to run the same experiments on the cluster to see the effects.
+
+\section{References}
+
+\bibliographystyle{plainnat}
+
+%for hiding references
+\begingroup
+\renewcommand{\section}[2]{}%
+%\renewcommand{\chapter}[2]{}% for other classes
+\bibliography{references}
+\endgroup
+
+%\bibliography{references}
+\end{document}

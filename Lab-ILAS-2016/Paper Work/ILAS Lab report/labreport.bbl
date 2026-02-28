@@ -1,0 +1,188 @@
+\begin{thebibliography}{28}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Breiman(1996)]{breiman1996bagging}
+Leo Breiman.
+\newblock Bagging predictors.
+\newblock \emph{Machine learning}, 24\penalty0 (2):\penalty0 123--140, 1996.
+
+\bibitem[Chu et~al.(2007)Chu, Kim, Lin, Yu, Bradski, Ng, and
+  Olukotun]{chu2007map}
+Cheng Chu, Sang~Kyun Kim, Yi-An Lin, YuanYuan Yu, Gary Bradski, Andrew~Y Ng,
+  and Kunle Olukotun.
+\newblock Map-reduce for machine learning on multicore.
+\newblock \emph{Advances in neural information processing systems},
+  19:\penalty0 281, 2007.
+
+\bibitem[Clarkson et~al.(1996)Clarkson, Eppstein, Miller, Sturtivant, and
+  Teng]{clarkson1996approximating}
+Kenneth~L Clarkson, David Eppstein, Gary~L Miller, Carl Sturtivant, and
+  Shang-Hua Teng.
+\newblock Approximating center points with iterative radon points.
+\newblock \emph{International Journal of Computational Geometry \&
+  Applications}, 6\penalty0 (03):\penalty0 357--377, 1996.
+
+\bibitem[Dean and Ghemawat(2008)]{dean2008mapreduce}
+Jeffrey Dean and Sanjay Ghemawat.
+\newblock Mapreduce: simplified data processing on large clusters.
+\newblock \emph{Communications of the ACM}, 51\penalty0 (1):\penalty0 107--113,
+  2008.
+
+\bibitem[Dekel et~al.(2012)Dekel, Gilad-Bachrach, Shamir, and
+  Xiao]{dekel2012optimal}
+Ofer Dekel, Ran Gilad-Bachrach, Ohad Shamir, and Lin Xiao.
+\newblock Optimal distributed online prediction using mini-batches.
+\newblock \emph{Journal of Machine Learning Research}, 13\penalty0
+  (Jan):\penalty0 165--202, 2012.
+
+\bibitem[Frank et~al.()Frank, Inglis, and Legg]{frank}
+Eibe Frank, Stuart Inglis, and Shane Legg.
+\newblock Smo api.
+\newblock URL
+  \url{http://weka.sourceforge.net/doc.stable/weka/classifiers/functions/SMO.html}.
+
+\bibitem[Hall et~al.(2009)Hall, Frank, Holmes, Pfahringer, Reutemann, and
+  Witten]{hall2009weka}
+Mark Hall, Eibe Frank, Geoffrey Holmes, Bernhard Pfahringer, Peter Reutemann,
+  and Ian~H Witten.
+\newblock The weka data mining software: an update.
+\newblock \emph{ACM SIGKDD explorations newsletter}, 11\penalty0 (1):\penalty0
+  10--18, 2009.
+
+\bibitem[Hastie et~al.(1998)Hastie, Tibshirani,
+  et~al.]{hastie1998classification}
+Trevor Hastie, Robert Tibshirani, et~al.
+\newblock Classification by pairwise coupling.
+\newblock \emph{The annals of statistics}, 26\penalty0 (2):\penalty0 451--471,
+  1998.
+
+\bibitem[Ivanic()]{neuroph}
+Nikola Ivanic.
+\newblock Predicting poker hands with neural networks.
+\newblock URL
+  \url{http://neuroph.sourceforge.net/tutorials/PredictingPokerhands/Predicting%20poker%20hands%20with%20neural%20networks.htm}.
+
+\bibitem[Kamp et~al.(2015)Kamp, Boley, and Gartner]{kamp}
+Michael Kamp, Mario Boley, and Thomas Gartner.
+\newblock Effective parallelization of machine learning algorithms.
+\newblock Preliminary work. Under review by ICML., 2015.
+
+\bibitem[Kay and Womble(1971)]{kay1971axiomatic}
+David Kay and Eugene~W Womble.
+\newblock Axiomatic convexity theory and relationships between the
+  carath{\'e}odory, helly, and radon numbers.
+\newblock \emph{Pacific Journal of Mathematics}, 38\penalty0 (2):\penalty0
+  471--485, 1971.
+
+\bibitem[Keerthi et~al.(2001)Keerthi, Shevade, Bhattacharyya, and
+  Murthy]{keerthi2001improvements}
+S.~Sathiya Keerthi, Shirish~Krishnaj Shevade, Chiranjib Bhattacharyya, and
+  Karuturi Radha~Krishna Murthy.
+\newblock Improvements to platt's smo algorithm for svm classifier design.
+\newblock \emph{Neural Computation}, 13\penalty0 (3):\penalty0 637--649, 2001.
+
+\bibitem[Lazarevic and Obradovic(2002)]{lazarevic2002boosting}
+Aleksandar Lazarevic and Zoran Obradovic.
+\newblock Boosting algorithms for parallel and distributed learning.
+\newblock \emph{Distributed and Parallel Databases}, 11\penalty0 (2):\penalty0
+  203--229, 2002.
+
+\bibitem[Le~Cessie and Van~Houwelingen(1992)]{le1992ridge}
+Saskia Le~Cessie and Johannes~C Van~Houwelingen.
+\newblock Ridge estimators in logistic regression.
+\newblock \emph{Applied statistics}, pages 191--201, 1992.
+
+\bibitem[Lichman(2013)]{lichman2013uci}
+Moshe Lichman.
+\newblock Uci machine learning repository, 2013.
+\newblock URL \url{http://archive.ics.uci.edu/ml}.
+
+\bibitem[Mcdonald et~al.(2009)Mcdonald, Mohri, Silberman, Walker, and
+  Mann]{mcdonald2009efficient}
+Ryan Mcdonald, Mehryar Mohri, Nathan Silberman, Dan Walker, and Gideon~S Mann.
+\newblock Efficient large-scale distributed training of conditional maximum
+  entropy models.
+\newblock In \emph{Advances in Neural Information Processing Systems}, pages
+  1231--1239, 2009.
+
+\bibitem[Nesterov and Nemirovski(2013)]{nesterov2013first}
+Yurii Nesterov and Arkadi Nemirovski.
+\newblock On first-order algorithms for l 1/nuclear norm minimization.
+\newblock \emph{Acta Numerica}, 22:\penalty0 509--575, 2013.
+
+\bibitem[Nocedal(1980)]{nocedal1980updating}
+Jorge Nocedal.
+\newblock Updating quasi-newton matrices with limited storage.
+\newblock \emph{Mathematics of computation}, 35\penalty0 (151):\penalty0
+  773--782, 1980.
+
+\bibitem[Platt(1999)]{platt1999fast}
+John~C Platt.
+\newblock Fast training of support vector machines using sequential minimal
+  optimization.
+\newblock \emph{Advances in kernel methods}, pages 185--208, 1999.
+
+\bibitem[Polyak and Juditsky(1992)]{polyak1992acceleration}
+Boris~T Polyak and Anatoli~B Juditsky.
+\newblock Acceleration of stochastic approximation by averaging.
+\newblock \emph{SIAM Journal on Control and Optimization}, 30\penalty0
+  (4):\penalty0 838--855, 1992.
+
+\bibitem[Radon(1921)]{radon1921mengen}
+Johann Radon.
+\newblock Mengen konvexer k{\"o}rper, die einen gemeinsamen punkt enthalten.
+\newblock \emph{Mathematische Annalen}, 83\penalty0 (1):\penalty0 113--115,
+  1921.
+
+\bibitem[Shvachko et~al.(2010)Shvachko, Kuang, Radia, and
+  Chansler]{shvachko2010hadoop}
+Konstantin Shvachko, Hairong Kuang, Sanjay Radia, and Robert Chansler.
+\newblock The hadoop distributed file system.
+\newblock In \emph{2010 IEEE 26th symposium on mass storage systems and
+  technologies (MSST)}, pages 1--10. IEEE, 2010.
+
+\bibitem[Sparks et~al.(2013)Sparks, Talwalkar, Smith, Kottalam, Pan, Gonzalez,
+  Franklin, Jordan, and Kraska]{sparks2013mli}
+Evan~R Sparks, Ameet Talwalkar, Virginia Smith, Jey Kottalam, Xinghao Pan,
+  Joseph Gonzalez, Michael~J Franklin, Michael~I Jordan, and Tim Kraska.
+\newblock Mli: An api for distributed machine learning.
+\newblock In \emph{2013 IEEE 13th International Conference on Data Mining},
+  pages 1187--1192. IEEE, 2013.
+
+\bibitem[Teo et~al.(2009)Teo, Vishwanathan, Smola, and Le]{teo2009bundle}
+Choon~Hui Teo, S~Vishwanathan, Alex Smola, and Quoc~V Le.
+\newblock Bundle methods for regularized risk minimization.
+\newblock \emph{Journal of Machine Learning Research}, 1:\penalty0 55, 2009.
+
+\bibitem[Vanschoren et~al.(2014)Vanschoren, Van~Rijn, Bischl, and
+  Torgo]{vanschoren2014openml}
+Joaquin Vanschoren, Jan~N Van~Rijn, Bernd Bischl, and Luis Torgo.
+\newblock Openml: networked science in machine learning.
+\newblock \emph{ACM SIGKDD Explorations Newsletter}, 15\penalty0 (2):\penalty0
+  49--60, 2014.
+
+\bibitem[Xu()]{xu}
+Xin Xu.
+\newblock Logistic api.
+\newblock URL
+  \url{http://weka.sourceforge.net/doc.stable/weka/classifiers/functions/Logistic.html}.
+
+\bibitem[Zaharia et~al.(2012)Zaharia, Chowdhury, Das, Dave, Ma, Mccauley,
+  Franklin, Shenker, and Stoica]{zaharia2012fast}
+Matei Zaharia, Mosharaf Chowdhury, Tathagata Das, Ankur Dave, Justin Ma, Murphy
+  Mccauley, M~Franklin, Scott Shenker, and Ion Stoica.
+\newblock Fast and interactive analytics over hadoop data with spark.
+\newblock \emph{USENIX Login}, 37\penalty0 (4):\penalty0 45--51, 2012.
+
+\bibitem[Zinkevich et~al.(2009)Zinkevich, Langford, and
+  Smola]{zinkevich2009slow}
+Martin Zinkevich, John Langford, and Alex~J Smola.
+\newblock Slow learners are fast.
+\newblock In \emph{Advances in Neural Information Processing Systems}, pages
+  2331--2339, 2009.
+
+\end{thebibliography}

@@ -1,0 +1,94 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand*\new@tpo@label[2]{}
+\providecommand\HyperFirstAtBeginDocument{\AtBeginDocument}
+\HyperFirstAtBeginDocument{\ifx\hyper@anchor\@undefined
+\global\let\oldcontentsline\contentsline
+\gdef\contentsline#1#2#3#4{\oldcontentsline{#1}{#2}{#3}}
+\global\let\oldnewlabel\newlabel
+\gdef\newlabel#1#2{\newlabelxx{#1}#2}
+\gdef\newlabelxx#1#2#3#4#5#6{\oldnewlabel{#1}{{#2}{#3}}}
+\AtEndDocument{\ifx\hyper@anchor\@undefined
+\let\contentsline\oldcontentsline
+\let\newlabel\oldnewlabel
+\fi}
+\fi}
+\global\let\hyper@last\relax 
+\gdef\HyperFirstAtBeginDocument#1{#1}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{sparks2013mli,zaharia2012fast}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}}
+\citation{kamp}
+\citation{nocedal1980updating}
+\citation{nesterov2013first}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Related Work}{2}{section.2}}
+\citation{chu2007map,teo2009bundle}
+\citation{mcdonald2009efficient}
+\citation{zinkevich2009slow}
+\citation{polyak1992acceleration}
+\citation{dekel2012optimal}
+\citation{breiman1996bagging}
+\citation{lazarevic2002boosting}
+\citation{dean2008mapreduce,shvachko2010hadoop}
+\citation{sparks2013mli,zaharia2012fast}
+\citation{radon1921mengen}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Preliminaries}{4}{section.3}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Three sets of four points in the plane, the multipliers solving the system of four linear equations for these points, the Radon partitions formed by separating the points with positive multipliers from the points with negative multipliers and dashed circles for denoting Radon points.}}{5}{figure.1}}
+\newlabel{fig:radonpoints}{{1}{5}{Three sets of four points in the plane, the multipliers solving the system of four linear equations for these points, the Radon partitions formed by separating the points with positive multipliers from the points with negative multipliers and dashed circles for denoting Radon points}{figure.1}{}}
+\citation{clarkson1996approximating}
+\citation{hall2009weka}
+\citation{kamp}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Radon Parallelization}{6}{section.4}}
+\@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces Parallel Radon Machine}}{6}{algorithm.1}}
+\newlabel{euclid}{{1}{6}{Radon Parallelization}{algorithm.1}{}}
+\citation{kay1971axiomatic}
+\citation{le1992ridge}
+\citation{xu}
+\citation{platt1999fast,keerthi2001improvements,hastie1998classification}
+\citation{frank}
+\citation{vanschoren2014openml}
+\citation{lichman2013uci}
+\citation{neuroph}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Empirical Evaluation}{9}{section.5}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Predictive performance of \emph  {Parallel Radon Machine} for $\displaystyle h=1, 2, 3$ on \emph  {codrna}, \emph  {poker}, \emph  {SEA\_50} and \emph  {SUSY} datasets. Number of threads $\displaystyle r^h$ based on Radon number $\displaystyle r$ of a dataset and $\displaystyle h$ iteration parameter: \{codrna, $\displaystyle 11^h$\}, \{poker, $\displaystyle 13^h$\}, \{SEA\_50, $\displaystyle 6^h$\}, \{SUSY, $\displaystyle 21^h$\}. In (b) base learner \emph  {SMO} only tested on the \emph  {codrna} dataset.}}{10}{figure.2}}
+\newlabel{fig:performanceprm}{{2}{10}{Predictive performance of \emph {Parallel Radon Machine} for $\displaystyle h=1, 2, 3$ on \emph {codrna}, \emph {poker}, \emph {SEA\_50} and \emph {SUSY} datasets. Number of threads $\displaystyle r^h$ based on Radon number $\displaystyle r$ of a dataset and $\displaystyle h$ iteration parameter: \{codrna, $\displaystyle 11^h$\}, \{poker, $\displaystyle 13^h$\}, \{SEA\_50, $\displaystyle 6^h$\}, \{SUSY, $\displaystyle 21^h$\}. In (b) base learner \emph {SMO} only tested on the \emph {codrna} dataset}{figure.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Predictive performance of Spark learners on the same datasets for comparison. Number of threads $\displaystyle r^h$ based on Radon number $\displaystyle r$ of a dataset and $\displaystyle h$ iteration parameter: \{codrna, $\displaystyle 11^h$\}, \{poker, $\displaystyle 13^h$\}, \{SEA\_50, $\displaystyle 6^h$\}, \{SUSY, $\displaystyle 21^h$\}. In (c) Spark learner \emph  {SVMWithSGD} only tested on the \emph  {codrna} dataset. In (b) for Spark learner \emph  {LogisticRegressionWithLBFGS}, parameter selection is not performed.}}{12}{figure.3}}
+\newlabel{fig:performancespark}{{3}{12}{Predictive performance of Spark learners on the same datasets for comparison. Number of threads $\displaystyle r^h$ based on Radon number $\displaystyle r$ of a dataset and $\displaystyle h$ iteration parameter: \{codrna, $\displaystyle 11^h$\}, \{poker, $\displaystyle 13^h$\}, \{SEA\_50, $\displaystyle 6^h$\}, \{SUSY, $\displaystyle 21^h$\}. In (c) Spark learner \emph {SVMWithSGD} only tested on the \emph {codrna} dataset. In (b) for Spark learner \emph {LogisticRegressionWithLBFGS}, parameter selection is not performed}{figure.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Runtime of Parallel Radon Machine on the same datasets for $\displaystyle h=1, 2, 3$. Number of threads $\displaystyle r^h$ based on Radon number $\displaystyle r$ of a dataset and $\displaystyle h$ iteration parameter: \{codrna, $\displaystyle 11^h$\}, \{poker, $\displaystyle 13^h$\}, \{SEA\_50, $\displaystyle 6^h$\}, \{SUSY, $\displaystyle 21^h$\}. In (b) base learner \emph  {SMO} only tested on the \emph  {codrna} dataset.}}{13}{figure.4}}
+\newlabel{fig:runtimeprm}{{4}{13}{Runtime of Parallel Radon Machine on the same datasets for $\displaystyle h=1, 2, 3$. Number of threads $\displaystyle r^h$ based on Radon number $\displaystyle r$ of a dataset and $\displaystyle h$ iteration parameter: \{codrna, $\displaystyle 11^h$\}, \{poker, $\displaystyle 13^h$\}, \{SEA\_50, $\displaystyle 6^h$\}, \{SUSY, $\displaystyle 21^h$\}. In (b) base learner \emph {SMO} only tested on the \emph {codrna} dataset}{figure.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Runtime of Spark Learners on different datasets for comparison. Number of threads $\displaystyle r^h$ based on Radon number $\displaystyle r$ of a dataset and $\displaystyle h$ iteration parameter: \{codrna, $\displaystyle 11^h$\}, \{poker, $\displaystyle 13^h$\}, \{SEA\_50, $\displaystyle 6^h$\}, \{SUSY, $\displaystyle 21^h$\}. In (c) Spark learner \emph  {SVMWithSGD} only tested on the \emph  {codrna} dataset. In (b) for Spark learner \emph  {LogisticRegressionWithLBFGS}, parameter selection is not performed.}}{15}{figure.5}}
+\newlabel{fig:runtimespark}{{5}{15}{Runtime of Spark Learners on different datasets for comparison. Number of threads $\displaystyle r^h$ based on Radon number $\displaystyle r$ of a dataset and $\displaystyle h$ iteration parameter: \{codrna, $\displaystyle 11^h$\}, \{poker, $\displaystyle 13^h$\}, \{SEA\_50, $\displaystyle 6^h$\}, \{SUSY, $\displaystyle 21^h$\}. In (c) Spark learner \emph {SVMWithSGD} only tested on the \emph {codrna} dataset. In (b) for Spark learner \emph {LogisticRegressionWithLBFGS}, parameter selection is not performed}{figure.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusion}{16}{section.6}}
+\citation{kamp}
+\bibstyle{plainnat}
+\bibdata{references}
+\bibcite{breiman1996bagging}{{1}{1996}{{Breiman}}{{}}}
+\bibcite{chu2007map}{{2}{2007}{{Chu et~al.}}{{Chu, Kim, Lin, Yu, Bradski, Ng, and Olukotun}}}
+\bibcite{clarkson1996approximating}{{3}{1996}{{Clarkson et~al.}}{{Clarkson, Eppstein, Miller, Sturtivant, and Teng}}}
+\bibcite{dean2008mapreduce}{{4}{2008}{{Dean and Ghemawat}}{{}}}
+\bibcite{dekel2012optimal}{{5}{2012}{{Dekel et~al.}}{{Dekel, Gilad-Bachrach, Shamir, and Xiao}}}
+\bibcite{frank}{{6}{}{{Frank et~al.}}{{Frank, Inglis, and Legg}}}
+\bibcite{hall2009weka}{{7}{2009}{{Hall et~al.}}{{Hall, Frank, Holmes, Pfahringer, Reutemann, and Witten}}}
+\bibcite{hastie1998classification}{{8}{1998}{{Hastie et~al.}}{{Hastie, Tibshirani, et~al.}}}
+\bibcite{neuroph}{{9}{}{{Ivanic}}{{}}}
+\bibcite{kamp}{{10}{2015}{{Kamp et~al.}}{{Kamp, Boley, and Gartner}}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}References}{17}{section.7}}
+\bibcite{kay1971axiomatic}{{11}{1971}{{Kay and Womble}}{{}}}
+\bibcite{keerthi2001improvements}{{12}{2001}{{Keerthi et~al.}}{{Keerthi, Shevade, Bhattacharyya, and Murthy}}}
+\bibcite{lazarevic2002boosting}{{13}{2002}{{Lazarevic and Obradovic}}{{}}}
+\bibcite{le1992ridge}{{14}{1992}{{Le~Cessie and Van~Houwelingen}}{{}}}
+\bibcite{lichman2013uci}{{15}{2013}{{Lichman}}{{}}}
+\bibcite{mcdonald2009efficient}{{16}{2009}{{Mcdonald et~al.}}{{Mcdonald, Mohri, Silberman, Walker, and Mann}}}
+\bibcite{nesterov2013first}{{17}{2013}{{Nesterov and Nemirovski}}{{}}}
+\bibcite{nocedal1980updating}{{18}{1980}{{Nocedal}}{{}}}
+\bibcite{platt1999fast}{{19}{1999}{{Platt}}{{}}}
+\bibcite{polyak1992acceleration}{{20}{1992}{{Polyak and Juditsky}}{{}}}
+\bibcite{radon1921mengen}{{21}{1921}{{Radon}}{{}}}
+\bibcite{shvachko2010hadoop}{{22}{2010}{{Shvachko et~al.}}{{Shvachko, Kuang, Radia, and Chansler}}}
+\bibcite{sparks2013mli}{{23}{2013}{{Sparks et~al.}}{{Sparks, Talwalkar, Smith, Kottalam, Pan, Gonzalez, Franklin, Jordan, and Kraska}}}
+\bibcite{teo2009bundle}{{24}{2009}{{Teo et~al.}}{{Teo, Vishwanathan, Smola, and Le}}}
+\bibcite{vanschoren2014openml}{{25}{2014}{{Vanschoren et~al.}}{{Vanschoren, Van~Rijn, Bischl, and Torgo}}}
+\bibcite{xu}{{26}{}{{Xu}}{{}}}
+\bibcite{zaharia2012fast}{{27}{2012}{{Zaharia et~al.}}{{Zaharia, Chowdhury, Das, Dave, Ma, Mccauley, Franklin, Shenker, and Stoica}}}
+\bibcite{zinkevich2009slow}{{28}{2009}{{Zinkevich et~al.}}{{Zinkevich, Langford, and Smola}}}
